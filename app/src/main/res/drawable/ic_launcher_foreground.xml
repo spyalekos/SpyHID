@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized Mouse Body -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="4.5"
+        android:pathData="M36,42 C36,28 72,28 72,42 L72,68 C72,82 36,82 36,68 Z" />
+    <!-- Scroll Wheel -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M51.5,38 L56.5,38 A2.5,2.5 0 0,1 59,40.5 L59,48.5 A2.5,2.5 0 0,1 56.5,51 L51.5,51 A2.5,2.5 0 0,1 49,48.5 L49,40.5 A2.5,2.5 0 0,1 51.5,38 Z" />
+    <!-- Bluetooth-like signal arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#22C55E"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M44,24 Q54,16 64,24" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#22C55E"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:pathData="M48,18 Q54,13 60,18" />
+</vector>
