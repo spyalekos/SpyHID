@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.ui
+package gr.spyalekos.spyhid.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,10 +38,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.spyalekos.spyhid.hid.BluetoothHidController
-import com.spyalekos.spyhid.hid.HidDescriptors
-import com.spyalekos.spyhid.hid.HidKeyMap
-import com.spyalekos.spyhid.hid.PcLanguage
+import gr.spyalekos.spyhid.hid.BluetoothHidController
+import gr.spyalekos.spyhid.hid.HidDescriptors
+import gr.spyalekos.spyhid.hid.HidKeyMap
+import gr.spyalekos.spyhid.hid.PcLanguage
 
 private const val SENTINEL = "  "
 

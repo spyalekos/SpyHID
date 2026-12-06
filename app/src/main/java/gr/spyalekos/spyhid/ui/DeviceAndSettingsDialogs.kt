@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.ui
+package gr.spyalekos.spyhid.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,10 +37,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.spyalekos.spyhid.BuildConfig
-import com.spyalekos.spyhid.hid.BluetoothHidController
-import com.spyalekos.spyhid.hid.PairedDeviceUi
-import com.spyalekos.spyhid.hid.PcLanguageShortcut
+import gr.spyalekos.spyhid.BuildConfig
+import gr.spyalekos.spyhid.hid.BluetoothHidController
+import gr.spyalekos.spyhid.hid.PairedDeviceUi
+import gr.spyalekos.spyhid.hid.PcLanguageShortcut
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -305,7 +305,7 @@ fun SettingsDialog(
                 }
 
                 Text(
-                    text = "SpyHID v${BuildConfig.VERSION_NAME}",
+                    text = "SpyHID v${BuildConfig.VERSION_NAME} • Copyright (C) 2026 SpyAlekos",
                     color = SpyColors.TextSecondary,
                     fontSize = 12.sp
                 )
@@ -388,7 +388,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
                 }
 
                 Text(
-                    text = "SpyHID v${BuildConfig.VERSION_NAME}",
+                    text = "SpyHID v${BuildConfig.VERSION_NAME} • Copyright (C) 2026 SpyAlekos",
                     color = SpyColors.TextSecondary,
                     fontSize = 12.sp
                 )

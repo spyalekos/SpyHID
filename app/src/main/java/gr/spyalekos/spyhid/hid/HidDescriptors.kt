@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.hid
+package gr.spyalekos.spyhid.hid
 
 /**
  * Standard USB/Bluetooth HID Composite Descriptor:

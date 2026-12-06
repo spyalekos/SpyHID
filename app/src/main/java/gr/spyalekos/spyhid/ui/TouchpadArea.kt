@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.ui
+package gr.spyalekos.spyhid.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -20,8 +20,8 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.spyalekos.spyhid.hid.BluetoothHidController
-import com.spyalekos.spyhid.hid.HidDescriptors
+import gr.spyalekos.spyhid.hid.BluetoothHidController
+import gr.spyalekos.spyhid.hid.HidDescriptors
 import kotlin.math.abs
 
 @Composable

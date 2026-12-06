@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid
+package gr.spyalekos.spyhid
 
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
@@ -9,10 +9,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import com.spyalekos.spyhid.hid.BluetoothHidController
-import com.spyalekos.spyhid.hid.HidForegroundService
-import com.spyalekos.spyhid.ui.SpyHidApp
-import com.spyalekos.spyhid.ui.SpyHidTheme
+import gr.spyalekos.spyhid.hid.BluetoothHidController
+import gr.spyalekos.spyhid.hid.HidForegroundService
+import gr.spyalekos.spyhid.ui.SpyHidApp
+import gr.spyalekos.spyhid.ui.SpyHidTheme
 
 class MainActivity : ComponentActivity() {
 

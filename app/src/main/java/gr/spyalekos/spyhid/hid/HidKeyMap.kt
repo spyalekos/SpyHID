@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.hid
+package gr.spyalekos.spyhid.hid
 
 /**
  * USB HID Keyboard Usage IDs and character-to-keystroke mapping

@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.ui
+package gr.spyalekos.spyhid.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme

@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.hid
+package gr.spyalekos.spyhid.hid
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -9,14 +9,14 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.spyalekos.spyhid.MainActivity
+import gr.spyalekos.spyhid.MainActivity
 
 class HidForegroundService : Service() {
 
     companion object {
         const val CHANNEL_ID = "spyhid_bt_channel"
         const val NOTIFICATION_ID = 1001
-        const val ACTION_STOP = "com.spyalekos.spyhid.ACTION_STOP"
+        const val ACTION_STOP = "gr.spyalekos.spyhid.ACTION_STOP"
     }
 
     override fun onCreate() {

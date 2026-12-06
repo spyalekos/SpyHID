@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">SpyHID</string>
+    <string name="app_copyright">Copyright (C) 2026 SpyAlekos</string>
 </resources>

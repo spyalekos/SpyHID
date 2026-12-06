@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.hid
+package gr.spyalekos.spyhid.hid
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -208,7 +208,7 @@ object BluetoothHidController {
             val sdp = BluetoothHidDeviceAppSdpSettings(
                 "SpyHID",
                 "SpyHID Bluetooth Mouse & Keyboard",
-                "SpyHID",
+                "SpyAlekos",
                 BluetoothHidDevice.SUBCLASS1_COMBO,
                 HidDescriptors.COMPOSITE_HID_DESCRIPTOR
             )

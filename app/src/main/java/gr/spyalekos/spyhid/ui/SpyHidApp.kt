@@ -1,4 +1,4 @@
-package com.spyalekos.spyhid.ui
+package gr.spyalekos.spyhid.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -41,9 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.spyalekos.spyhid.hid.BluetoothHidController
-import com.spyalekos.spyhid.hid.HidConnectionState
-import com.spyalekos.spyhid.hid.HidDescriptors
+import gr.spyalekos.spyhid.hid.BluetoothHidController
+import gr.spyalekos.spyhid.hid.HidConnectionState
+import gr.spyalekos.spyhid.hid.HidDescriptors
 
 @Composable
 fun SpyHidApp(
