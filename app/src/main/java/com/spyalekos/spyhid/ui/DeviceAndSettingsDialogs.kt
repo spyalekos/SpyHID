@@ -381,7 +381,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "GitHub Δημιουργού (github.com/spyalekos)",
+                        text = "Δημιουργός: Spyalekos",
                         color = SpyColors.Primary,
                         fontSize = 12.sp
                     )

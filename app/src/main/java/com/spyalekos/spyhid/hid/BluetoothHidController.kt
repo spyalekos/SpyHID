@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
+import android.bluetooth.BluetoothHidDeviceAppQosSettings
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
@@ -67,6 +68,8 @@ object BluetoothHidController {
 
     private const val TAG = "SpyHID"
     private const val CONNECT_TIMEOUT_MS = 10_000L
+    private const val PREFS_NAME = "spyhid_prefs"
+    private const val KEY_LAST_DEVICE = "last_device_address"
 
     private val _state = MutableStateFlow(HidUiState())
     val state: StateFlow<HidUiState> = _state.asStateFlow()
@@ -127,6 +130,16 @@ object BluetoothHidController {
                 mainHandler.removeCallbacks(connectTimeoutRunnable)
                 connectedDevice = pluggedDevice
                 updateConnection(HidConnectionState.CONNECTED, pluggedDevice)
+            } else if (registered && pluggedDevice == null) {
+                val lastAddr = getLastDevice()
+                if (lastAddr != null && bluetoothAdapter?.bondedDevices?.any { it.address == lastAddr } == true) {
+                    mainHandler.postDelayed({
+                        if (_state.value.connectionState == HidConnectionState.DISCONNECTED && _state.value.isHidRegistered) {
+                            Log.i(TAG, "Auto-reconnecting to last device $lastAddr")
+                            connect(lastAddr)
+                        }
+                    }, 400L)
+                }
             }
         }
 
@@ -142,6 +155,7 @@ object BluetoothHidController {
                     }
                     mainHandler.removeCallbacks(connectTimeoutRunnable)
                     connectedDevice = device
+                    saveLastDevice(device.address)
                     updateConnection(HidConnectionState.CONNECTED, device)
                 }
                 BluetoothProfile.STATE_CONNECTING -> {
@@ -198,7 +212,15 @@ object BluetoothHidController {
                 BluetoothHidDevice.SUBCLASS1_COMBO,
                 HidDescriptors.COMPOSITE_HID_DESCRIPTOR
             )
-            val regOk = deviceProxy.registerApp(sdp, null, null, callbackExecutor, hidCallback)
+            val outQos = BluetoothHidDeviceAppQosSettings(
+                BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT,
+                800,
+                9,
+                0,
+                11250,
+                BluetoothHidDeviceAppQosSettings.MAX
+            )
+            val regOk = deviceProxy.registerApp(sdp, null, outQos, callbackExecutor, hidCallback)
             Log.i(TAG, "onServiceConnected: registerApp returned $regOk")
         }
 
@@ -361,10 +383,25 @@ object BluetoothHidController {
 
     fun disconnect() {
         lockedDeviceAddress = null
+        saveLastDevice(null)
         val proxy = hidDevice ?: return
         val dev = connectedDevice ?: return
         mouseButtonsMask = 0
         proxy.disconnect(dev)
+    }
+
+    private fun saveLastDevice(address: String?) {
+        val prefs = appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: return
+        if (address == null) {
+            prefs.edit().remove(KEY_LAST_DEVICE).apply()
+        } else {
+            prefs.edit().putString(KEY_LAST_DEVICE, address).apply()
+        }
+    }
+
+    private fun getLastDevice(): String? {
+        return appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.getString(KEY_LAST_DEVICE, null)
     }
 
     private fun updateConnection(newState: HidConnectionState, device: BluetoothDevice?) {
