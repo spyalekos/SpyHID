@@ -47,6 +47,7 @@ import gr.spyalekos.spyhid.hid.PcLanguageShortcut
 fun DevicePickerSheet(
     devices: List<PairedDeviceUi>,
     isHidRegistered: Boolean,
+    s: AppStrings,
     onDismiss: () -> Unit,
     onRefresh: () -> Unit,
     onMakeDiscoverable: () -> Unit
@@ -67,7 +68,7 @@ fun DevicePickerSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Συσκευές Bluetooth",
+                    text = s.btDevicesTitle,
                     color = SpyColors.TextPrimary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
@@ -75,7 +76,7 @@ fun DevicePickerSheet(
                 IconButton(onClick = onRefresh) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "Ανανέωση",
+                        contentDescription = s.refreshCd,
                         tint = SpyColors.Primary
                     )
                 }
@@ -83,9 +84,9 @@ fun DevicePickerSheet(
 
             Text(
                 text = if (isHidRegistered) {
-                    "Προφίλ HID: Ενεργό (Ποντίκι & Πληκτρολόγιο)"
+                    s.hidActive
                 } else {
-                    "Προφίλ HID: Αρχικοποίηση..."
+                    s.hidInitializing
                 },
                 color = if (isHidRegistered) SpyColors.Connected else SpyColors.Warning,
                 fontSize = 12.sp,
@@ -96,18 +97,18 @@ fun DevicePickerSheet(
                 onClick = onMakeDiscoverable,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Κάνε το κινητό ορατό (5 λεπτά) για νέο PC")
+                Text(s.makeDiscoverable)
             }
 
             Text(
-                text = "Συμβουλή: Αν το κινητό ήταν ήδη συζευγμένο στο PC πριν εγκατασταθεί το SpyHID, καταργήστε το από τα Windows/Linux και κάντε νέα σύζευξη όσο το SpyHID είναι ανοιχτό.",
+                text = s.pairTip,
                 color = SpyColors.TextSecondary,
                 fontSize = 12.sp
             )
 
             if (devices.isEmpty()) {
                 Text(
-                    text = "Δεν βρέθηκαν συζευγμένες συσκευές.",
+                    text = s.noPairedDevices,
                     color = SpyColors.TextSecondary,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
@@ -161,7 +162,7 @@ fun DevicePickerSheet(
                                 )
                             ) {
                                 Text(
-                                    text = if (dev.isConnected) "Αποσύνδεση" else "Σύνδεση",
+                                    text = if (dev.isConnected) s.disconnect else s.connect,
                                     color = if (dev.isConnected) SpyColors.TextPrimary else SpyColors.Background,
                                     fontSize = 12.sp
                                 )
@@ -182,18 +183,19 @@ fun SettingsDialog(
     invertScroll: Boolean,
     autoSwitchLanguage: Boolean,
     pcLanguageShortcut: PcLanguageShortcut,
+    s: AppStrings,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SpyColors.Surface,
         title = {
-            Text("Ρυθμίσεις Touchpad", color = SpyColors.TextPrimary, fontWeight = FontWeight.Bold)
+            Text(s.settingsTitle, color = SpyColors.TextPrimary, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Ευαισθησία δείκτη: ${String.format("%.1f", sensitivity)}x",
+                    text = s.pointerSensitivity(sensitivity),
                     color = SpyColors.TextPrimary,
                     fontSize = 14.sp
                 )
@@ -208,7 +210,7 @@ fun SettingsDialog(
                 )
 
                 Text(
-                    text = "Ταχύτητα κύλισης: ${String.format("%.1f", scrollSpeed)}x",
+                    text = s.scrollSpeed(scrollSpeed),
                     color = SpyColors.TextPrimary,
                     fontSize = 14.sp
                 )
@@ -227,7 +229,7 @@ fun SettingsDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Αντίστροφη κύλιση", color = SpyColors.TextPrimary, fontSize = 14.sp)
+                    Text(s.invertScroll, color = SpyColors.TextPrimary, fontSize = 14.sp)
                     Switch(
                         checked = invertScroll,
                         onCheckedChange = { BluetoothHidController.setInvertScroll(it) }
@@ -240,7 +242,7 @@ fun SettingsDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Αυτόματη εναλλαγή γλώσσας PC",
+                        s.autoSwitchPcLang,
                         color = SpyColors.TextPrimary,
                         fontSize = 13.sp,
                         modifier = Modifier.weight(1f)
@@ -252,7 +254,7 @@ fun SettingsDialog(
                 }
 
                 Text(
-                    text = "Συντόμευση αλλαγής γλώσσας στο PC:",
+                    text = s.pcLangShortcut,
                     color = SpyColors.TextSecondary,
                     fontSize = 12.sp
                 )
@@ -313,21 +315,21 @@ fun SettingsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Κλείσιμο", color = SpyColors.Primary)
+                Text(s.close, color = SpyColors.Primary)
             }
         }
     )
 }
 
 @Composable
-fun HelpDialog(onDismiss: () -> Unit) {
+fun HelpDialog(s: AppStrings, onDismiss: () -> Unit) {
     val uriHandler = LocalUriHandler.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SpyColors.Surface,
         title = {
-            Text("Βοήθεια SpyHID", color = SpyColors.TextPrimary, fontWeight = FontWeight.Bold)
+            Text(s.helpTitle, color = SpyColors.TextPrimary, fontWeight = FontWeight.Bold)
         },
         text = {
             Column(
@@ -335,43 +337,37 @@ fun HelpDialog(onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Σύνδεση με Windows / Linux",
+                    text = s.helpConnectTitle,
                     color = SpyColors.Primary,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
                 Text(
-                    text = "1. Πατήστε το εικονίδιο Bluetooth επάνω δεξιά και επιλέξτε «Κάνε το κινητό ορατό».\n" +
-                        "2. Κάντε σύζευξη (Pair) από τις ρυθμίσεις Bluetooth του υπολογιστή.\n" +
-                        "3. Επιλέξτε τον υπολογιστή σας στη λίστα και πατήστε Σύνδεση.",
+                    text = s.helpConnectBody,
                     color = SpyColors.TextPrimary,
                     fontSize = 13.sp
                 )
 
                 Text(
-                    text = "Χειρονομίες Touchpad",
+                    text = s.helpGesturesTitle,
                     color = SpyColors.Primary,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
                 Text(
-                    text = "• Απλή αφή: Αριστερό κλικ\n" +
-                        "• Διπλή αφή & κράτημα: Σύρσιμο (Drag & Drop)\n" +
-                        "• Αφή με 2 δάχτυλα: Δεξί κλικ\n" +
-                        "• Κίνηση με 2 δάχτυλα: Κύλιση (Scroll)",
+                    text = s.helpGesturesBody,
                     color = SpyColors.TextPrimary,
                     fontSize = 13.sp
                 )
 
                 Text(
-                    text = "Πληκτρολόγιο & Ελληνικά",
+                    text = s.helpKeyboardTitle,
                     color = SpyColors.Primary,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
                 Text(
-                    text = "Υποστηρίζει Ελληνικά (με τόνους & διαλυτικά), Αγγλικά και Backspace (⌫). " +
-                        "Η εναλλαγή γλώσσας στον υπολογιστή γίνεται αυτόματα (Alt+Shift ή Win+Space από τις Ρυθμίσεις) ή χειροκίνητα με το κουμπί 🌐.",
+                    text = s.helpKeyboardBody,
                     color = SpyColors.TextPrimary,
                     fontSize = 13.sp
                 )
@@ -381,7 +377,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Δημιουργός: Spyalekos",
+                        text = s.creatorLabel,
                         color = SpyColors.Primary,
                         fontSize = 12.sp
                     )
@@ -396,7 +392,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Κλείσιμο", color = SpyColors.Primary)
+                Text(s.close, color = SpyColors.Primary)
             }
         }
     )

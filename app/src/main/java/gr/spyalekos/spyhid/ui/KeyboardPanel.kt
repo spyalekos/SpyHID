@@ -49,6 +49,7 @@ private const val SENTINEL = "  "
 fun KeyboardPanel(
     activeModifiers: Int,
     pcLanguage: PcLanguage,
+    inputHint: String,
     modifier: Modifier = Modifier
 ) {
     var inputValue by remember {
@@ -90,7 +91,7 @@ fun KeyboardPanel(
             },
             placeholder = {
                 Text(
-                    "Πληκτρολογήστε εδώ (Ελληνικά / English)...",
+                    inputHint,
                     color = SpyColors.TextSecondary,
                     fontSize = 13.sp
                 )

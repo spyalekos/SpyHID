@@ -30,6 +30,7 @@ fun TouchpadArea(
     scrollSpeed: Float,
     invertScroll: Boolean,
     isConnected: Boolean,
+    hintText: String,
     modifier: Modifier = Modifier
 ) {
     val curSensitivity by rememberUpdatedState(sensitivity)
@@ -156,7 +157,7 @@ fun TouchpadArea(
         }
 
         Text(
-            text = "Αφή: Αριστερό κλικ  •  Διπλή αφή & κράτημα: Σύρσιμο\n2 δάχτυλα: Δεξί κλικ & Κύλιση",
+            text = hintText,
             color = SpyColors.TextSecondary.copy(alpha = 0.7f),
             fontSize = 12.sp,
             lineHeight = 16.sp,

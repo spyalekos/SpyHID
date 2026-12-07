@@ -1,5 +1,6 @@
 package gr.spyalekos.spyhid.ui
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Keyboard
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,6 +55,9 @@ fun SpyHidApp(
 ) {
     val state by BluetoothHidController.state.collectAsState()
     val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("spyhid_prefs", Context.MODE_PRIVATE) }
+    var appLang by remember { mutableStateOf(AppLang.fromCode(prefs.getString("app_lang", AppLang.EL.code))) }
+    val s = stringsFor(appLang)
 
     var showKeyboard by remember { mutableStateOf(false) }
     var showDevices by remember { mutableStateOf(false) }
@@ -106,7 +111,7 @@ fun SpyHidApp(
                         fontSize = 15.sp
                     )
                     Text(
-                        text = state.statusMessage,
+                        text = localizeStatusMessage(state.statusMessage, appLang),
                         color = SpyColors.TextSecondary,
                         fontSize = 12.sp,
                         maxLines = 1,
@@ -122,28 +127,39 @@ fun SpyHidApp(
                 }) {
                     Icon(
                         imageVector = Icons.Default.Bluetooth,
-                        contentDescription = "Συσκευές",
+                        contentDescription = s.devicesCd,
                         tint = SpyColors.Primary
                     )
                 }
                 IconButton(onClick = { showKeyboard = !showKeyboard }) {
                     Icon(
                         imageVector = Icons.Default.Keyboard,
-                        contentDescription = "Πληκτρολόγιο",
+                        contentDescription = s.keyboardCd,
                         tint = if (showKeyboard) SpyColors.Primary else SpyColors.TextSecondary
+                    )
+                }
+                IconButton(onClick = {
+                    val next = appLang.toggle()
+                    appLang = next
+                    prefs.edit().putString("app_lang", next.code).apply()
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.Language,
+                        contentDescription = s.languageCd,
+                        tint = SpyColors.TextSecondary
                     )
                 }
                 IconButton(onClick = { showSettings = true }) {
                     Icon(
                         imageVector = Icons.Default.Settings,
-                        contentDescription = "Ρυθμίσεις",
+                        contentDescription = s.settingsCd,
                         tint = SpyColors.TextSecondary
                     )
                 }
                 IconButton(onClick = { showHelp = true }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.HelpOutline,
-                        contentDescription = "Βοήθεια",
+                        contentDescription = s.helpCd,
                         tint = SpyColors.TextSecondary
                     )
                 }
@@ -163,9 +179,9 @@ fun SpyHidApp(
             ) {
                 Text(
                     text = if (!state.hasPermissions) {
-                        "Απαιτούνται δικαιώματα Bluetooth."
+                        s.permRequiredBanner
                     } else {
-                        "Το Bluetooth είναι απενεργοποιημένο."
+                        s.btDisabledBanner
                     },
                     color = SpyColors.Warning,
                     fontSize = 13.sp,
@@ -178,7 +194,7 @@ fun SpyHidApp(
                     colors = ButtonDefaults.buttonColors(containerColor = SpyColors.Warning)
                 ) {
                     Text(
-                        text = if (!state.hasPermissions) "Άδεια" else "Ενεργοποίηση",
+                        text = if (!state.hasPermissions) s.grantPermBtn else s.enableBtBtn,
                         color = SpyColors.Background,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
@@ -193,6 +209,7 @@ fun SpyHidApp(
             scrollSpeed = state.scrollSpeed,
             invertScroll = state.invertScroll,
             isConnected = state.connectionState == HidConnectionState.CONNECTED,
+            hintText = s.touchpadHint,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -204,17 +221,17 @@ fun SpyHidApp(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MouseButton(
-                label = "Αριστερό",
+                label = s.leftBtn,
                 buttonMask = HidDescriptors.MOUSE_LEFT,
                 modifier = Modifier.weight(1f)
             )
             MouseButton(
-                label = "Μεσαίο",
+                label = s.middleBtn,
                 buttonMask = HidDescriptors.MOUSE_MIDDLE,
                 modifier = Modifier.weight(0.55f)
             )
             MouseButton(
-                label = "Δεξί",
+                label = s.rightBtn,
                 buttonMask = HidDescriptors.MOUSE_RIGHT,
                 modifier = Modifier.weight(1f)
             )
@@ -224,7 +241,8 @@ fun SpyHidApp(
         AnimatedVisibility(visible = showKeyboard) {
             KeyboardPanel(
                 activeModifiers = state.activeModifiers,
-                pcLanguage = state.pcLanguage
+                pcLanguage = state.pcLanguage,
+                inputHint = s.keyboardHint
             )
         }
     }
@@ -233,6 +251,7 @@ fun SpyHidApp(
         DevicePickerSheet(
             devices = state.pairedDevices,
             isHidRegistered = state.isHidRegistered,
+            s = s,
             onDismiss = { showDevices = false },
             onRefresh = { BluetoothHidController.refreshPairedDevices(context) },
             onMakeDiscoverable = onRequestDiscoverable
@@ -246,12 +265,13 @@ fun SpyHidApp(
             invertScroll = state.invertScroll,
             autoSwitchLanguage = state.autoSwitchLanguage,
             pcLanguageShortcut = state.pcLanguageShortcut,
+            s = s,
             onDismiss = { showSettings = false }
         )
     }
 
     if (showHelp) {
-        HelpDialog(onDismiss = { showHelp = false })
+        HelpDialog(s = s, onDismiss = { showHelp = false })
     }
 }
 
