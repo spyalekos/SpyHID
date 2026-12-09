@@ -12,8 +12,8 @@ android {
         applicationId = "gr.spyalekos.spyhid"
         minSdk = 28
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.1.9"
+        versionCode = 13
+        versionName = "0.2.2"
     }
 
     buildTypes {

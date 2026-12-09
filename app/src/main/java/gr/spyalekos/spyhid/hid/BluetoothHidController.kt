@@ -3,6 +3,7 @@ package gr.spyalekos.spyhid.hid
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
 import android.bluetooth.BluetoothHidDeviceAppQosSettings
@@ -68,6 +69,7 @@ object BluetoothHidController {
 
     private const val TAG = "SpyHID"
     private const val CONNECT_TIMEOUT_MS = 10_000L
+    private const val MAX_AUTO_RESTART_RETRIES = 2
     private const val PREFS_NAME = "spyhid_prefs"
     private const val KEY_LAST_DEVICE = "last_device_address"
 
@@ -85,17 +87,30 @@ object BluetoothHidController {
     private var isBindingProfile: Boolean = false
     @Volatile
     private var lockedDeviceAddress: String? = null
+    @Volatile
+    private var autoRestartRetries: Int = 0
+    @Volatile
+    private var pendingReconnectAddress: String? = null
 
     private val connectTimeoutRunnable = Runnable {
         if (_state.value.connectionState == HidConnectionState.CONNECTING) {
             val active = hidDevice?.connectedDevices?.firstOrNull()
             if (active != null) {
                 Log.i(TAG, "Timeout check found active HID device ${active.address}")
+                autoRestartRetries = 0
                 connectedDevice = active
                 updateConnection(HidConnectionState.CONNECTED, active)
                 return@Runnable
             }
+            val targetAddr = lockedDeviceAddress ?: _state.value.connectedDeviceAddress
+            if (targetAddr != null && autoRestartRetries < MAX_AUTO_RESTART_RETRIES) {
+                autoRestartRetries++
+                Log.w(TAG, "Connection timed out; restarting HID stack (attempt $autoRestartRetries/$MAX_AUTO_RESTART_RETRIES)")
+                restartHidAndReconnect(targetAddr)
+                return@Runnable
+            }
             Log.w(TAG, "Connection attempt timed out after ${CONNECT_TIMEOUT_MS}ms")
+            autoRestartRetries = 0
             _state.update {
                 it.copy(
                     connectionState = HidConnectionState.DISCONNECTED,
@@ -131,12 +146,13 @@ object BluetoothHidController {
                 connectedDevice = pluggedDevice
                 updateConnection(HidConnectionState.CONNECTED, pluggedDevice)
             } else if (registered && pluggedDevice == null) {
-                val lastAddr = getLastDevice()
-                if (lastAddr != null && bluetoothAdapter?.bondedDevices?.any { it.address == lastAddr } == true) {
+                val targetAddr = pendingReconnectAddress ?: getLastDevice()
+                pendingReconnectAddress = null
+                if (targetAddr != null && bluetoothAdapter?.bondedDevices?.any { it.address == targetAddr } == true) {
                     mainHandler.postDelayed({
                         if (_state.value.connectionState == HidConnectionState.DISCONNECTED && _state.value.isHidRegistered) {
-                            Log.i(TAG, "Auto-reconnecting to last device $lastAddr")
-                            connect(lastAddr)
+                            Log.i(TAG, "Auto-reconnecting to target device $targetAddr")
+                            connect(targetAddr)
                         }
                     }, 400L)
                 }
@@ -154,6 +170,8 @@ object BluetoothHidController {
                         return
                     }
                     mainHandler.removeCallbacks(connectTimeoutRunnable)
+                    autoRestartRetries = 0
+                    pendingReconnectAddress = null
                     connectedDevice = device
                     saveLastDevice(device.address)
                     updateConnection(HidConnectionState.CONNECTED, device)
@@ -323,6 +341,15 @@ object BluetoothHidController {
 
         val connectedAddr = connectedDevice?.address
         val bonded = adapter.bondedDevices
+            ?.filter { dev ->
+                if (dev.address == connectedAddr) return@filter true
+                if (dev.type == BluetoothDevice.DEVICE_TYPE_LE) return@filter false
+                val major = dev.bluetoothClass?.majorDeviceClass
+                major == BluetoothClass.Device.Major.COMPUTER ||
+                    major == BluetoothClass.Device.Major.UNCATEGORIZED ||
+                    major == BluetoothClass.Device.Major.MISC ||
+                    major == null
+            }
             ?.map { dev ->
                 PairedDeviceUi(
                     name = dev.name ?: dev.address,
@@ -348,6 +375,13 @@ object BluetoothHidController {
 
         mainHandler.removeCallbacks(connectTimeoutRunnable)
         lockedDeviceAddress = address
+        saveLastDevice(address)
+
+        val currentConnected = connectedDevice
+        if (currentConnected != null && currentConnected.address != address) {
+            proxy.disconnect(currentConnected)
+            connectedDevice = null
+        }
 
         if (proxy.getConnectionState(device) == BluetoothProfile.STATE_CONNECTED) {
             Log.i(TAG, "connect(${device.address}): already CONNECTED")
@@ -368,17 +402,40 @@ object BluetoothHidController {
         val ok = proxy.connect(device)
         Log.i(TAG, "connect(${device.address}) returned $ok")
         if (!ok) {
-            _state.update {
-                it.copy(
-                    connectionState = HidConnectionState.DISCONNECTED,
-                    connectedDeviceName = null,
-                    connectedDeviceAddress = null,
-                    statusMessage = "Αποτυχία σύνδεσης — κάντε νέα σύζευξη στο PC"
-                )
+            if (autoRestartRetries < MAX_AUTO_RESTART_RETRIES) {
+                autoRestartRetries++
+                restartHidAndReconnect(device.address)
+            } else {
+                autoRestartRetries = 0
+                _state.update {
+                    it.copy(
+                        connectionState = HidConnectionState.DISCONNECTED,
+                        connectedDeviceName = null,
+                        connectedDeviceAddress = null,
+                        statusMessage = "Αποτυχία σύνδεσης — κάντε νέα σύζευξη στο PC"
+                    )
+                }
             }
         } else {
             mainHandler.postDelayed(connectTimeoutRunnable, CONNECT_TIMEOUT_MS)
         }
+    }
+
+    fun restartHidAndReconnect(targetAddress: String? = null) {
+        val ctx = appContext ?: return
+        val addr = targetAddress ?: lockedDeviceAddress ?: getLastDevice()
+        pendingReconnectAddress = addr
+        _state.update {
+            it.copy(
+                connectionState = HidConnectionState.DISCONNECTED,
+                isHidRegistered = false,
+                statusMessage = "Επανεκκίνηση Bluetooth HID (${autoRestartRetries}/${MAX_AUTO_RESTART_RETRIES})..."
+            )
+        }
+        shutdown()
+        mainHandler.postDelayed({
+            initialize(ctx)
+        }, 650L)
     }
 
     fun disconnect() {
