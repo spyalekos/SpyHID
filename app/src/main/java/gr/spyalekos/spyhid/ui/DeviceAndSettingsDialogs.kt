@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -260,49 +261,30 @@ fun SettingsDialog(
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Button(
-                        onClick = { BluetoothHidController.setPcLanguageShortcut(PcLanguageShortcut.ALT_SHIFT) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (pcLanguageShortcut == PcLanguageShortcut.ALT_SHIFT) {
-                                SpyColors.Primary
-                            } else {
-                                SpyColors.SurfaceVariant
-                            }
-                        ),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            "Alt + Shift",
-                            color = if (pcLanguageShortcut == PcLanguageShortcut.ALT_SHIFT) {
-                                SpyColors.Background
-                            } else {
-                                SpyColors.TextPrimary
-                            },
-                            fontSize = 12.sp
-                        )
-                    }
-                    Button(
-                        onClick = { BluetoothHidController.setPcLanguageShortcut(PcLanguageShortcut.WIN_SPACE) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (pcLanguageShortcut == PcLanguageShortcut.WIN_SPACE) {
-                                SpyColors.Primary
-                            } else {
-                                SpyColors.SurfaceVariant
-                            }
-                        ),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            "Win + Space",
-                            color = if (pcLanguageShortcut == PcLanguageShortcut.WIN_SPACE) {
-                                SpyColors.Background
-                            } else {
-                                SpyColors.TextPrimary
-                            },
-                            fontSize = 12.sp
-                        )
+                    val shortcuts = listOf(
+                        PcLanguageShortcut.ALT_SHIFT to "Alt+Shift",
+                        PcLanguageShortcut.WIN_SPACE to "Win+Space",
+                        PcLanguageShortcut.CTRL_SPACE to "Ctrl+Space"
+                    )
+                    shortcuts.forEach { (shortcut, label) ->
+                        val selected = pcLanguageShortcut == shortcut
+                        Button(
+                            onClick = { BluetoothHidController.setPcLanguageShortcut(shortcut) },
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (selected) SpyColors.Primary else SpyColors.SurfaceVariant
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (selected) SpyColors.Background else SpyColors.TextPrimary,
+                                fontSize = 11.sp,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
 

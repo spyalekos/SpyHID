@@ -31,7 +31,8 @@ enum class HidConnectionState {
 
 enum class PcLanguageShortcut {
     ALT_SHIFT,
-    WIN_SPACE
+    WIN_SPACE,
+    CTRL_SPACE
 }
 
 enum class PcLanguage {
@@ -576,6 +577,13 @@ object BluetoothHidController {
                     dev,
                     HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
                     byteArrayOf(HidKeyMap.MOD_LEFT_GUI.toByte(), 0, HidKeyMap.KEY_SPACE, 0, 0, 0, 0, 0)
+                )
+            }
+            PcLanguageShortcut.CTRL_SPACE -> {
+                proxy.sendReport(
+                    dev,
+                    HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
+                    byteArrayOf(HidKeyMap.MOD_LEFT_CTRL.toByte(), 0, HidKeyMap.KEY_SPACE, 0, 0, 0, 0, 0)
                 )
             }
         }
