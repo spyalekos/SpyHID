@@ -71,8 +71,8 @@ fun SpyHidApp(
             .background(SpyColors.Background)
             .systemBarsPadding()
             .imePadding()
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(if (showKeyboard) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (showKeyboard) 5.dp else 10.dp)
     ) {
         // Top status bar
         Row(
@@ -80,7 +80,7 @@ fun SpyHidApp(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(SpyColors.Surface)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = if (showKeyboard) 3.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
