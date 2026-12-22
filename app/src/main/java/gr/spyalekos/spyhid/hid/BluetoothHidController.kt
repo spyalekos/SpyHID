@@ -62,6 +62,8 @@ data class HidUiState(
     val autoSwitchLanguage: Boolean = true,
     val pcLanguageShortcut: PcLanguageShortcut = PcLanguageShortcut.ALT_SHIFT,
     val pcLanguage: PcLanguage = PcLanguage.EN,
+    val pinchZoomEnabled: Boolean = true,
+    val touchTrailEnabled: Boolean = true,
     val statusMessage: String = "Αρχικοποίηση..."
 )
 
@@ -346,10 +348,17 @@ object BluetoothHidController {
                 if (dev.address == connectedAddr) return@filter true
                 if (dev.type == BluetoothDevice.DEVICE_TYPE_LE) return@filter false
                 val major = dev.bluetoothClass?.majorDeviceClass
-                major == BluetoothClass.Device.Major.COMPUTER ||
+                val majorOk = major == BluetoothClass.Device.Major.COMPUTER ||
                     major == BluetoothClass.Device.Major.UNCATEGORIZED ||
                     major == BluetoothClass.Device.Major.MISC ||
                     major == null
+                if (!majorOk) return@filter false
+                val nameLower = (dev.name ?: "").lowercase()
+                val excludedKeywords = listOf(
+                    "watch", "band", "buds", "pods", "airpods",
+                    "headphone", "earbud", "speaker", "amazfit", "garmin", "fitbit"
+                )
+                !excludedKeywords.any { nameLower.contains(it) }
             }
             ?.map { dev ->
                 PairedDeviceUi(
@@ -667,6 +676,39 @@ object BluetoothHidController {
 
     fun setInvertScroll(invert: Boolean) {
         _state.update { it.copy(invertScroll = invert) }
+    }
+
+    fun setPinchZoomEnabled(enabled: Boolean) {
+        _state.update { it.copy(pinchZoomEnabled = enabled) }
+    }
+
+    fun setTouchTrailEnabled(enabled: Boolean) {
+        _state.update { it.copy(touchTrailEnabled = enabled) }
+    }
+
+    fun sendZoomDelta(wheel: Int) {
+        val proxy = hidDevice ?: return
+        val dev = connectedDevice ?: return
+        if (wheel == 0) return
+        callbackExecutor.execute {
+            proxy.sendReport(
+                dev,
+                HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
+                byteArrayOf(HidKeyMap.MOD_LEFT_CTRL.toByte(), 0, 0, 0, 0, 0, 0, 0)
+            )
+            Thread.sleep(6)
+            proxy.sendReport(
+                dev,
+                HidDescriptors.REPORT_ID_MOUSE.toInt(),
+                byteArrayOf(mouseButtonsMask.toByte(), 0, 0, wheel.coerceIn(-127, 127).toByte())
+            )
+            Thread.sleep(6)
+            proxy.sendReport(
+                dev,
+                HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
+                byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
+            )
+        }
     }
 
     fun setAutoSwitchLanguage(enabled: Boolean) {

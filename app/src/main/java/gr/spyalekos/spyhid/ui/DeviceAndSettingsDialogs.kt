@@ -182,6 +182,8 @@ fun SettingsDialog(
     sensitivity: Float,
     scrollSpeed: Float,
     invertScroll: Boolean,
+    pinchZoomEnabled: Boolean,
+    touchTrailEnabled: Boolean,
     autoSwitchLanguage: Boolean,
     pcLanguageShortcut: PcLanguageShortcut,
     s: AppStrings,
@@ -234,6 +236,40 @@ fun SettingsDialog(
                     Switch(
                         checked = invertScroll,
                         onCheckedChange = { BluetoothHidController.setInvertScroll(it) }
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        s.pinchZoom,
+                        color = SpyColors.TextPrimary,
+                        fontSize = 13.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = pinchZoomEnabled,
+                        onCheckedChange = { BluetoothHidController.setPinchZoomEnabled(it) }
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        s.touchTrail,
+                        color = SpyColors.TextPrimary,
+                        fontSize = 13.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = touchTrailEnabled,
+                        onCheckedChange = { BluetoothHidController.setTouchTrailEnabled(it) }
                     )
                 }
 

@@ -9,8 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,13 +27,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gr.spyalekos.spyhid.hid.BluetoothHidController
 import gr.spyalekos.spyhid.hid.HidDescriptors
+import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.math.hypot
+
+private data class TrailPoint(val pos: Offset, val timeMs: Long)
 
 @Composable
 fun TouchpadArea(
     sensitivity: Float,
     scrollSpeed: Float,
     invertScroll: Boolean,
+    pinchZoomEnabled: Boolean,
+    touchTrailEnabled: Boolean,
     isConnected: Boolean,
     hintText: String,
     modifier: Modifier = Modifier
@@ -36,6 +47,22 @@ fun TouchpadArea(
     val curSensitivity by rememberUpdatedState(sensitivity)
     val curScrollSpeed by rememberUpdatedState(scrollSpeed)
     val curInvertScroll by rememberUpdatedState(invertScroll)
+    val curPinchZoom by rememberUpdatedState(pinchZoomEnabled)
+    val curTouchTrail by rememberUpdatedState(touchTrailEnabled)
+
+    val trailPoints = remember { mutableStateListOf<TrailPoint>() }
+    var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(trailPoints.size) {
+        while (trailPoints.isNotEmpty()) {
+            val current = System.currentTimeMillis()
+            nowMs = current
+            trailPoints.removeAll { current - it.timeMs > 1000L }
+            if (trailPoints.isNotEmpty()) {
+                delay(32L)
+            }
+        }
+    }
 
     val shape = RoundedCornerShape(18.dp)
 
@@ -52,6 +79,7 @@ fun TouchpadArea(
                 var accumX = 0f
                 var accumY = 0f
                 var accumScroll = 0f
+                var accumZoom = 0f
                 var lastTapTime = 0L
                 var isDraggingHold = false
 
@@ -89,6 +117,9 @@ fun TouchpadArea(
 
                             if (pressed.size == 1) {
                                 val change = pressed[0]
+                                if (curTouchTrail) {
+                                    trailPoints.add(TrailPoint(change.position, System.currentTimeMillis()))
+                                }
                                 val delta = change.position - change.previousPosition
                                 totalMoved += abs(delta.x) + abs(delta.y)
 
@@ -104,16 +135,41 @@ fun TouchpadArea(
                                 }
                                 change.consume()
                             } else if (pressed.size >= 2) {
+                                if (curTouchTrail) {
+                                    val t = System.currentTimeMillis()
+                                    pressed.forEach { trailPoints.add(TrailPoint(it.position, t)) }
+                                }
+                                val p0 = pressed[0]
+                                val p1 = pressed[1]
+                                val prevDist = hypot(
+                                    p0.previousPosition.x - p1.previousPosition.x,
+                                    p0.previousPosition.y - p1.previousPosition.y
+                                )
+                                val currDist = hypot(
+                                    p0.position.x - p1.position.x,
+                                    p0.position.y - p1.position.y
+                                )
+                                val deltaDist = currDist - prevDist
+
                                 val avgDy = pressed.map { it.position.y - it.previousPosition.y }.average().toFloat()
                                 val avgDx = pressed.map { it.position.x - it.previousPosition.x }.average().toFloat()
-                                totalMoved += abs(avgDx) + abs(avgDy)
+                                totalMoved += abs(avgDx) + abs(avgDy) + abs(deltaDist)
 
-                                val dir = if (curInvertScroll) -1f else 1f
-                                accumScroll += (avgDy / 24f) * curScrollSpeed * dir
-                                val iw = accumScroll.toInt()
-                                if (iw != 0) {
-                                    accumScroll -= iw
-                                    BluetoothHidController.sendMouseDelta(0, 0, iw)
+                                if (curPinchZoom && abs(deltaDist) > abs(avgDy) * 1.15f && abs(deltaDist) > 1.5f) {
+                                    accumZoom += deltaDist / 28f
+                                    val iz = accumZoom.toInt()
+                                    if (iz != 0) {
+                                        accumZoom -= iz
+                                        BluetoothHidController.sendZoomDelta(iz)
+                                    }
+                                } else {
+                                    val dir = if (curInvertScroll) -1f else 1f
+                                    accumScroll += (avgDy / 24f) * curScrollSpeed * dir
+                                    val iw = accumScroll.toInt()
+                                    if (iw != 0) {
+                                        accumScroll -= iw
+                                        BluetoothHidController.sendMouseDelta(0, 0, iw)
+                                    }
                                 }
                                 pressed.forEach { it.consume() }
                             }
@@ -137,6 +193,7 @@ fun TouchpadArea(
                         accumX = 0f
                         accumY = 0f
                         accumScroll = 0f
+                        accumZoom = 0f
                     }
                 }
             }
@@ -153,6 +210,21 @@ fun TouchpadArea(
                     y += step
                 }
                 x += step
+            }
+
+            if (curTouchTrail && trailPoints.isNotEmpty()) {
+                val baseRadius = 10.dp.toPx()
+                for (pt in trailPoints) {
+                    val age = (nowMs - pt.timeMs).coerceAtLeast(0L)
+                    val alpha = (1f - age / 1000f).coerceIn(0f, 1f)
+                    if (alpha > 0f) {
+                        drawCircle(
+                            color = SpyColors.Primary.copy(alpha = alpha * 0.55f),
+                            radius = baseRadius * (0.4f + 0.6f * alpha),
+                            center = pt.pos
+                        )
+                    }
+                }
             }
         }
 

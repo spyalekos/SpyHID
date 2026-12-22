@@ -208,6 +208,8 @@ fun SpyHidApp(
             sensitivity = state.sensitivity,
             scrollSpeed = state.scrollSpeed,
             invertScroll = state.invertScroll,
+            pinchZoomEnabled = state.pinchZoomEnabled,
+            touchTrailEnabled = state.touchTrailEnabled,
             isConnected = state.connectionState == HidConnectionState.CONNECTED,
             hintText = s.touchpadHint,
             modifier = Modifier
@@ -263,6 +265,8 @@ fun SpyHidApp(
             sensitivity = state.sensitivity,
             scrollSpeed = state.scrollSpeed,
             invertScroll = state.invertScroll,
+            pinchZoomEnabled = state.pinchZoomEnabled,
+            touchTrailEnabled = state.touchTrailEnabled,
             autoSwitchLanguage = state.autoSwitchLanguage,
             pcLanguageShortcut = state.pcLanguageShortcut,
             s = s,
