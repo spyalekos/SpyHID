@@ -639,13 +639,13 @@ object BluetoothHidController {
                         HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
                         byteArrayOf(stroke.modifier, 0, stroke.usageId, 0, 0, 0, 0, 0)
                     )
-                    Thread.sleep(8)
+                    Thread.sleep(14)
                     proxy.sendReport(
                         dev,
                         HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
                         byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
                     )
-                    Thread.sleep(8)
+                    Thread.sleep(14)
                 }
             }
         }
