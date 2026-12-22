@@ -20,6 +20,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +56,7 @@ fun KeyboardPanel(
     var inputValue by remember {
         mutableStateOf(TextFieldValue(SENTINEL, TextRange(SENTINEL.length)))
     }
+    var sentUpToIndex by remember { mutableIntStateOf(SENTINEL.length) }
 
     Column(
         modifier = modifier
@@ -69,25 +71,53 @@ fun KeyboardPanel(
             value = inputValue,
             onValueChange = { newValue ->
                 val newText = newValue.text
-                when {
-                    newText.length < SENTINEL.length -> {
-                        val deletions = SENTINEL.length - newText.length
-                        repeat(deletions) {
-                            BluetoothHidController.sendKeyTap(HidKeyMap.KEY_BACKSPACE)
+                val comp = newValue.composition
+
+                if (comp != null) {
+                    // Voice typing / composing session: keep inputValue intact so microphone stays active,
+                    // and stream completed words (up to composing start or last word boundary) immediately.
+                    val safeEnd = comp.start.coerceIn(sentUpToIndex, newText.length)
+                    if (safeEnd > sentUpToIndex) {
+                        val finalized = newText.substring(sentUpToIndex, safeEnd)
+                        if (finalized.isNotEmpty()) {
+                            BluetoothHidController.sendText(finalized)
+                            sentUpToIndex = safeEnd
                         }
                     }
-                    newText.length > SENTINEL.length -> {
-                        val added = if (newText.startsWith(SENTINEL)) {
-                            newText.substring(SENTINEL.length)
-                        } else {
-                            newText.trimStart(' ')
-                        }
-                        if (added.isNotEmpty()) {
-                            BluetoothHidController.sendText(added)
+                    inputValue = newValue
+                } else if (sentUpToIndex > SENTINEL.length) {
+                    // Composing/voice session just ended (e.g., pause in speech): flush remaining text & reset.
+                    if (sentUpToIndex < newText.length) {
+                        val remaining = newText.substring(sentUpToIndex)
+                        if (remaining.isNotEmpty()) {
+                            BluetoothHidController.sendText(remaining)
                         }
                     }
+                    sentUpToIndex = SENTINEL.length
+                    inputValue = TextFieldValue(SENTINEL, TextRange(SENTINEL.length))
+                } else {
+                    // Normal character-by-character typing & Backspace (unchanged)
+                    when {
+                        newText.length < SENTINEL.length -> {
+                            val deletions = SENTINEL.length - newText.length
+                            repeat(deletions) {
+                                BluetoothHidController.sendKeyTap(HidKeyMap.KEY_BACKSPACE)
+                            }
+                        }
+                        newText.length > SENTINEL.length -> {
+                            val added = if (newText.startsWith(SENTINEL)) {
+                                newText.substring(SENTINEL.length)
+                            } else {
+                                newText.trimStart(' ')
+                            }
+                            if (added.isNotEmpty()) {
+                                BluetoothHidController.sendText(added)
+                            }
+                        }
+                    }
+                    sentUpToIndex = SENTINEL.length
+                    inputValue = TextFieldValue(SENTINEL, TextRange(SENTINEL.length))
                 }
-                inputValue = TextFieldValue(SENTINEL, TextRange(SENTINEL.length))
             },
             placeholder = {
                 Text(
