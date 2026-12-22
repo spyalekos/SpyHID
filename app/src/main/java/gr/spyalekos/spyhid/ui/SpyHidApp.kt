@@ -315,6 +315,7 @@ fun SpyHidApp(
             invertScroll = state.invertScroll,
             pinchZoomEnabled = state.pinchZoomEnabled,
             touchTrailEnabled = state.touchTrailEnabled,
+            keyDelayMs = state.keyDelayMs,
             autoSwitchLanguage = state.autoSwitchLanguage,
             pcLanguageShortcut = state.pcLanguageShortcut,
             s = s,

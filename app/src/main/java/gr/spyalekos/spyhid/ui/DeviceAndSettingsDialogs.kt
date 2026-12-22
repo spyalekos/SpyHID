@@ -184,6 +184,7 @@ fun SettingsDialog(
     invertScroll: Boolean,
     pinchZoomEnabled: Boolean,
     touchTrailEnabled: Boolean,
+    keyDelayMs: Int,
     autoSwitchLanguage: Boolean,
     pcLanguageShortcut: PcLanguageShortcut,
     s: AppStrings,
@@ -227,6 +228,21 @@ fun SettingsDialog(
                     )
                 )
 
+                Text(
+                    text = "${s.keyDelay}: ${keyDelayMs} ms",
+                    color = SpyColors.TextPrimary,
+                    fontSize = 14.sp
+                )
+                Slider(
+                    value = keyDelayMs.toFloat(),
+                    onValueChange = { BluetoothHidController.setKeyDelayMs(it.toInt()) },
+                    valueRange = 4f..50f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = SpyColors.Primary,
+                        activeTrackColor = SpyColors.Primary
+                    )
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -238,6 +254,21 @@ fun SettingsDialog(
                         onCheckedChange = { BluetoothHidController.setInvertScroll(it) }
                     )
                 }
+
+                Text(
+                    text = "${s.keyDelay}: ${keyDelayMs} ms",
+                    color = SpyColors.TextPrimary,
+                    fontSize = 14.sp
+                )
+                Slider(
+                    value = keyDelayMs.toFloat(),
+                    onValueChange = { BluetoothHidController.setKeyDelayMs(it.toInt()) },
+                    valueRange = 4f..50f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = SpyColors.Primary,
+                        activeTrackColor = SpyColors.Primary
+                    )
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -256,6 +287,21 @@ fun SettingsDialog(
                     )
                 }
 
+                Text(
+                    text = "${s.keyDelay}: ${keyDelayMs} ms",
+                    color = SpyColors.TextPrimary,
+                    fontSize = 14.sp
+                )
+                Slider(
+                    value = keyDelayMs.toFloat(),
+                    onValueChange = { BluetoothHidController.setKeyDelayMs(it.toInt()) },
+                    valueRange = 4f..50f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = SpyColors.Primary,
+                        activeTrackColor = SpyColors.Primary
+                    )
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -272,6 +318,21 @@ fun SettingsDialog(
                         onCheckedChange = { BluetoothHidController.setTouchTrailEnabled(it) }
                     )
                 }
+
+                Text(
+                    text = "${s.keyDelay}: ${keyDelayMs} ms",
+                    color = SpyColors.TextPrimary,
+                    fontSize = 14.sp
+                )
+                Slider(
+                    value = keyDelayMs.toFloat(),
+                    onValueChange = { BluetoothHidController.setKeyDelayMs(it.toInt()) },
+                    valueRange = 4f..50f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = SpyColors.Primary,
+                        activeTrackColor = SpyColors.Primary
+                    )
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -295,6 +356,21 @@ fun SettingsDialog(
                     color = SpyColors.TextSecondary,
                     fontSize = 12.sp
                 )
+                Text(
+                    text = "${s.keyDelay}: ${keyDelayMs} ms",
+                    color = SpyColors.TextPrimary,
+                    fontSize = 14.sp
+                )
+                Slider(
+                    value = keyDelayMs.toFloat(),
+                    onValueChange = { BluetoothHidController.setKeyDelayMs(it.toInt()) },
+                    valueRange = 4f..50f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = SpyColors.Primary,
+                        activeTrackColor = SpyColors.Primary
+                    )
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)

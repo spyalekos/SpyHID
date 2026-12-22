@@ -64,6 +64,7 @@ data class HidUiState(
     val pcLanguage: PcLanguage = PcLanguage.EN,
     val pinchZoomEnabled: Boolean = true,
     val touchTrailEnabled: Boolean = true,
+    val keyDelayMs: Int = 14,
     val statusMessage: String = "Αρχικοποίηση..."
 )
 
@@ -633,19 +634,21 @@ object BluetoothHidController {
                 }
 
                 val strokes = HidKeyMap.mapCharToKeyStrokes(ch)
-                for (stroke in strokes) {
+                val delayMs = _state.value.keyDelayMs.toLong()
+                for ((idx, stroke) in strokes.withIndex()) {
                     proxy.sendReport(
                         dev,
                         HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
                         byteArrayOf(stroke.modifier, 0, stroke.usageId, 0, 0, 0, 0, 0)
                     )
-                    Thread.sleep(14)
+                    Thread.sleep(delayMs)
                     proxy.sendReport(
                         dev,
                         HidDescriptors.REPORT_ID_KEYBOARD.toInt(),
                         byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0)
                     )
-                    Thread.sleep(14)
+                    // Extra settle after dead-key (tonos/diaeresis) so Windows composes the accent reliably
+                    Thread.sleep(if (strokes.size > 1 && idx == 0) maxOf(delayMs * 2, 24L) else delayMs)
                 }
             }
         }
@@ -684,6 +687,10 @@ object BluetoothHidController {
 
     fun setTouchTrailEnabled(enabled: Boolean) {
         _state.update { it.copy(touchTrailEnabled = enabled) }
+    }
+
+    fun setKeyDelayMs(ms: Int) {
+        _state.update { it.copy(keyDelayMs = ms.coerceIn(4, 50)) }
     }
 
     fun sendZoomDelta(wheel: Int) {
