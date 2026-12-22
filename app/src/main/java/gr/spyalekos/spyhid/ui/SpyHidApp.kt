@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -69,6 +70,7 @@ fun SpyHidApp(
             .fillMaxSize()
             .background(SpyColors.Background)
             .systemBarsPadding()
+            .imePadding()
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -218,6 +220,7 @@ fun SpyHidApp(
         )
 
         // Left / Middle / Right Mouse Buttons
+        val mouseBtnHeight = if (showKeyboard) 27.dp else 54.dp
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -225,17 +228,17 @@ fun SpyHidApp(
             MouseButton(
                 label = s.leftBtn,
                 buttonMask = HidDescriptors.MOUSE_LEFT,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).height(mouseBtnHeight)
             )
             MouseButton(
                 label = s.middleBtn,
                 buttonMask = HidDescriptors.MOUSE_MIDDLE,
-                modifier = Modifier.weight(0.55f)
+                modifier = Modifier.weight(0.55f).height(mouseBtnHeight)
             )
             MouseButton(
                 label = s.rightBtn,
                 buttonMask = HidDescriptors.MOUSE_RIGHT,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f).height(mouseBtnHeight)
             )
         }
 
@@ -289,7 +292,6 @@ private fun MouseButton(
 
     Box(
         modifier = modifier
-            .height(54.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(if (pressed) SpyColors.Primary.copy(alpha = 0.3f) else SpyColors.Surface)
             .pointerInput(buttonMask) {

@@ -126,7 +126,9 @@ fun KeyboardPanel(
                     fontSize = 13.sp
                 )
             },
-            singleLine = true,
+            singleLine = false,
+            minLines = 2,
+            maxLines = 2,
             keyboardOptions = KeyboardOptions(
                 autoCorrectEnabled = false,
                 keyboardType = KeyboardType.Text,
