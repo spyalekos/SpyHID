@@ -197,7 +197,10 @@ fun SettingsDialog(
             Text(s.settingsTitle, color = SpyColors.TextPrimary, fontWeight = FontWeight.Bold)
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(
                     text = s.pointerSensitivity(sensitivity),
                     color = SpyColors.TextPrimary,
