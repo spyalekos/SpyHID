@@ -42,6 +42,7 @@ fun TouchpadArea(
     touchTrailEnabled: Boolean,
     isConnected: Boolean,
     hintText: String,
+    nightMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val curSensitivity by rememberUpdatedState(sensitivity)
@@ -64,15 +65,19 @@ fun TouchpadArea(
         }
     }
 
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(if (nightMode) 0.dp else 18.dp)
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(SpyColors.Surface)
+            .background(if (nightMode) Color.Black else SpyColors.Surface)
             .border(
-                width = 1.5.dp,
-                color = if (isConnected) SpyColors.Primary.copy(alpha = 0.45f) else SpyColors.SurfaceVariant,
+                width = if (nightMode) 0.dp else 1.5.dp,
+                color = when {
+                    nightMode -> Color.Transparent
+                    isConnected -> SpyColors.Primary.copy(alpha = 0.45f)
+                    else -> SpyColors.SurfaceVariant
+                },
                 shape = shape
             )
             .pointerInput(Unit) {
@@ -200,19 +205,21 @@ fun TouchpadArea(
     ) {
         // Subtle touchpad grid dots
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 36.dp.toPx()
-            val dotColor = Color.White.copy(alpha = 0.04f)
-            var x = step
-            while (x < size.width) {
-                var y = step
-                while (y < size.height) {
-                    drawCircle(color = dotColor, radius = 1.5.dp.toPx(), center = Offset(x, y))
-                    y += step
+            if (!nightMode) {
+                val step = 36.dp.toPx()
+                val dotColor = Color.White.copy(alpha = 0.04f)
+                var x = step
+                while (x < size.width) {
+                    var y = step
+                    while (y < size.height) {
+                        drawCircle(color = dotColor, radius = 1.5.dp.toPx(), center = Offset(x, y))
+                        y += step
+                    }
+                    x += step
                 }
-                x += step
             }
 
-            if (curTouchTrail && trailPoints.isNotEmpty()) {
+            if (!nightMode && curTouchTrail && trailPoints.isNotEmpty()) {
                 val baseRadius = 10.dp.toPx()
                 for (pt in trailPoints) {
                     val age = (nowMs - pt.timeMs).coerceAtLeast(0L)
@@ -228,14 +235,16 @@ fun TouchpadArea(
             }
         }
 
-        Text(
-            text = hintText,
-            color = SpyColors.TextSecondary.copy(alpha = 0.7f),
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(14.dp)
-        )
+        if (!nightMode && hintText.isNotEmpty()) {
+            Text(
+                text = hintText,
+                color = SpyColors.TextSecondary.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(14.dp)
+            )
+        }
     }
 }

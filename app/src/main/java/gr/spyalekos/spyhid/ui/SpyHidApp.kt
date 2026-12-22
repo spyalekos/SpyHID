@@ -75,11 +75,23 @@ fun SpyHidApp(
                 .fillMaxSize()
                 .background(Color.Black)
                 .systemBarsPadding()
-                .padding(8.dp)
         ) {
+            TouchpadArea(
+                sensitivity = state.sensitivity,
+                scrollSpeed = state.scrollSpeed,
+                invertScroll = state.invertScroll,
+                pinchZoomEnabled = state.pinchZoomEnabled,
+                touchTrailEnabled = false,
+                isConnected = state.connectionState == HidConnectionState.CONNECTED,
+                hintText = "",
+                nightMode = true,
+                modifier = Modifier.fillMaxSize()
+            )
             IconButton(
                 onClick = { isNightMode = false },
-                modifier = Modifier.align(Alignment.TopEnd)
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(8.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.LightMode,
