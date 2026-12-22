@@ -76,6 +76,9 @@ fun KeyboardPanel(
                 if (comp != null) {
                     // Voice typing / composing session: Gboard keeps the entire dictated phrase inside `composition`.
                     // Stream each completed word as soon as a space/punctuation appears, without resetting `inputValue`.
+                    if (newText.length < sentUpToIndex) {
+                        sentUpToIndex = newText.length.coerceAtLeast(SENTINEL.length)
+                    }
                     val lastBoundary = newText.indexOfLast {
                         it == ' ' || it == '\n' || it == ',' || it == '.' || it == '!' || it == '?' || it == ';'
                     }
@@ -89,11 +92,14 @@ fun KeyboardPanel(
                     }
                     inputValue = newValue
                 } else if (sentUpToIndex > SENTINEL.length) {
-                    // Composing/voice session just ended (e.g., pause in speech): flush remaining text & reset.
-                    if (sentUpToIndex < newText.length) {
+                    // Composing/voice session just ended (e.g., pause or Spacebar tap):
+                    // Only flush characters strictly after `sentUpToIndex` if `newText` still holds the buffer.
+                    if (newText.startsWith(SENTINEL) && sentUpToIndex < newText.length) {
                         val remaining = newText.substring(sentUpToIndex)
-                        if (remaining.isNotEmpty()) {
+                        if (remaining.isNotEmpty() && remaining != " ") {
                             BluetoothHidController.sendText(remaining)
+                        } else if (remaining == " ") {
+                            BluetoothHidController.sendKeyTap(HidKeyMap.KEY_SPACE)
                         }
                     }
                     sentUpToIndex = SENTINEL.length

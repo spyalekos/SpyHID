@@ -258,21 +258,6 @@ fun SettingsDialog(
                     )
                 }
 
-                Text(
-                    text = "${s.keyDelay}: ${keyDelayMs} ms",
-                    color = SpyColors.TextPrimary,
-                    fontSize = 14.sp
-                )
-                Slider(
-                    value = keyDelayMs.toFloat(),
-                    onValueChange = { BluetoothHidController.setKeyDelayMs(it.toInt()) },
-                    valueRange = 4f..50f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = SpyColors.Primary,
-                        activeTrackColor = SpyColors.Primary
-                    )
-                )
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
