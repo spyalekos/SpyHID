@@ -74,14 +74,17 @@ fun KeyboardPanel(
                 val comp = newValue.composition
 
                 if (comp != null) {
-                    // Voice typing / composing session: keep inputValue intact so microphone stays active,
-                    // and stream completed words (up to composing start or last word boundary) immediately.
-                    val safeEnd = comp.start.coerceIn(sentUpToIndex, newText.length)
-                    if (safeEnd > sentUpToIndex) {
-                        val finalized = newText.substring(sentUpToIndex, safeEnd)
+                    // Voice typing / composing session: Gboard keeps the entire dictated phrase inside `composition`.
+                    // Stream each completed word as soon as a space/punctuation appears, without resetting `inputValue`.
+                    val lastBoundary = newText.indexOfLast {
+                        it == ' ' || it == '\n' || it == ',' || it == '.' || it == '!' || it == '?' || it == ';'
+                    }
+                    if (lastBoundary >= sentUpToIndex) {
+                        val endIdx = lastBoundary + 1
+                        val finalized = newText.substring(sentUpToIndex, endIdx)
                         if (finalized.isNotEmpty()) {
                             BluetoothHidController.sendText(finalized)
-                            sentUpToIndex = safeEnd
+                            sentUpToIndex = endIdx
                         }
                     }
                     inputValue = newValue
