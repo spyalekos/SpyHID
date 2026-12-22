@@ -46,6 +46,7 @@ data class AppStrings(
     val touchTrail: String,
     val autoSwitchPcLang: String,
     val pcLangShortcut: String,
+    val nightMode: String,
     val close: String,
     // Help dialog
     val helpTitle: String,
@@ -91,6 +92,7 @@ fun stringsFor(lang: AppLang): AppStrings = when (lang) {
         touchTrail = "Ίχνος δαχτύλου (1 δευτ.)",
         autoSwitchPcLang = "Αυτόματη εναλλαγή γλώσσας PC",
         pcLangShortcut = "Συντόμευση αλλαγής γλώσσας στο PC:",
+        nightMode = "Λειτουργία νύχτας",
         close = "Κλείσιμο",
         helpTitle = "Βοήθεια SpyHID",
         helpConnectTitle = "Σύνδεση με Windows / Linux",
@@ -140,6 +142,7 @@ fun stringsFor(lang: AppLang): AppStrings = when (lang) {
         touchTrail = "Touch trail (1 sec)",
         autoSwitchPcLang = "Auto-switch PC language",
         pcLangShortcut = "PC language switch shortcut:",
+        nightMode = "Night mode",
         close = "Close",
         helpTitle = "SpyHID Help",
         helpConnectTitle = "Connect to Windows / Linux",

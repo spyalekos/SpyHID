@@ -21,8 +21,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -64,6 +67,29 @@ fun SpyHidApp(
     var showDevices by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
+    var isNightMode by remember { mutableStateOf(false) }
+
+    if (isNightMode) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .systemBarsPadding()
+                .padding(8.dp)
+        ) {
+            IconButton(
+                onClick = { isNightMode = false },
+                modifier = Modifier.align(Alignment.TopEnd)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.LightMode,
+                    contentDescription = s.nightMode,
+                    tint = Color(0xFF475569)
+                )
+            }
+        }
+        return
+    }
 
     Column(
         modifier = Modifier
@@ -148,6 +174,13 @@ fun SpyHidApp(
                     Icon(
                         imageVector = Icons.Default.Language,
                         contentDescription = s.languageCd,
+                        tint = SpyColors.TextSecondary
+                    )
+                }
+                IconButton(onClick = { isNightMode = true }) {
+                    Icon(
+                        imageVector = Icons.Default.DarkMode,
+                        contentDescription = s.nightMode,
                         tint = SpyColors.TextSecondary
                     )
                 }
