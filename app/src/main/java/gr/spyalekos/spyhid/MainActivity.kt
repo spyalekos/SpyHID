@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         BluetoothHidController.initialize(applicationContext)
+        BluetoothHidController.onAppResumed()
     }
 
     private fun requestRequiredPermissions() {

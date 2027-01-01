@@ -119,6 +119,10 @@ fun TouchpadArea(
                         while (true) {
                             val event = awaitPointerEvent()
                             if (event.type == PointerEventType.Press) {
+                                accumX = 0f
+                                accumY = 0f
+                                accumScroll = 0f
+                                accumZoom = 0f
                                 downTime = System.currentTimeMillis()
                                 maxPointers = event.changes.count { it.pressed }
                                 if (downTime - lastTapTime < 260L && maxPointers == 1) {
@@ -147,6 +151,10 @@ fun TouchpadArea(
                                     trailPoints.add(TrailPoint(change.position, System.currentTimeMillis()))
                                 }
                                 val delta = change.position - change.previousPosition
+                                if (abs(delta.x) > 250f || abs(delta.y) > 250f) {
+                                    change.consume()
+                                    continue
+                                }
                                 totalMoved += abs(delta.x) + abs(delta.y)
 
                                 accumX += delta.x * curSensitivity
