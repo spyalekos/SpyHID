@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 enum class HidConnectionState {
     DISCONNECTED,
@@ -75,7 +74,6 @@ object BluetoothHidController {
     private const val TAG = "SpyHID"
     private const val CONNECT_TIMEOUT_MS = 10_000L
     private const val MAX_AUTO_RESTART_RETRIES = 2
-    private const val MOUSE_FLUSH_INTERVAL_MS = 10L
     private const val PREFS_NAME = "spyhid_prefs"
     private const val KEY_LAST_DEVICE = "last_device_address"
 
@@ -83,14 +81,13 @@ object BluetoothHidController {
     val state: StateFlow<HidUiState> = _state.asStateFlow()
 
     private val callbackExecutor = Executors.newSingleThreadExecutor()
-    private val mouseExecutor = Executors.newSingleThreadScheduledExecutor()
+    private val mouseExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val mouseLock = Any()
     private var pendingMouseDx: Int = 0
     private var pendingMouseDy: Int = 0
     private var pendingMouseWheel: Int = 0
-    private var mouseFlushScheduled: Boolean = false
-    private var lastMouseFlushAtMs: Long = 0L
+    private var mouseInFlight: Boolean = false
     private var appContext: Context? = null
     private var bluetoothAdapter: BluetoothAdapter? = null
     private var hidDevice: BluetoothHidDevice? = null
@@ -502,60 +499,71 @@ object BluetoothHidController {
         if (hidDevice == null || connectedDevice == null) return
         if (dx == 0 && dy == 0 && wheel == 0) return
 
+        val shouldLaunch: Boolean
         synchronized(mouseLock) {
             pendingMouseDx = (pendingMouseDx + dx).coerceIn(-1200, 1200)
             pendingMouseDy = (pendingMouseDy + dy).coerceIn(-1200, 1200)
             pendingMouseWheel = (pendingMouseWheel + wheel).coerceIn(-120, 120)
-            if (!mouseFlushScheduled) {
-                mouseFlushScheduled = true
-                val elapsed = System.currentTimeMillis() - lastMouseFlushAtMs
-                val delayMs = (MOUSE_FLUSH_INTERVAL_MS - elapsed).coerceAtLeast(0L)
-                mouseExecutor.schedule(::flushPendingMouse, delayMs, TimeUnit.MILLISECONDS)
+            if (!mouseInFlight) {
+                mouseInFlight = true
+                shouldLaunch = true
+            } else {
+                shouldLaunch = false
             }
+        }
+        if (shouldLaunch) {
+            mouseExecutor.execute(::flushPendingMouseLoop)
         }
     }
 
-    private fun flushPendingMouse() {
-        val dx: Int
-        val dy: Int
-        val wheel: Int
-        synchronized(mouseLock) {
-            mouseFlushScheduled = false
-            dx = pendingMouseDx
-            dy = pendingMouseDy
-            wheel = pendingMouseWheel
-            pendingMouseDx = 0
-            pendingMouseDy = 0
-            pendingMouseWheel = 0
-            lastMouseFlushAtMs = System.currentTimeMillis()
-        }
-        val proxy = hidDevice ?: return
-        val dev = connectedDevice ?: return
-        if (dx == 0 && dy == 0 && wheel == 0) return
+    private fun flushPendingMouseLoop() {
+        while (true) {
+            val dx: Int
+            val dy: Int
+            val wheel: Int
+            synchronized(mouseLock) {
+                dx = pendingMouseDx
+                dy = pendingMouseDy
+                wheel = pendingMouseWheel
+                pendingMouseDx = 0
+                pendingMouseDy = 0
+                pendingMouseWheel = 0
+                if (dx == 0 && dy == 0 && wheel == 0) {
+                    mouseInFlight = false
+                    return
+                }
+            }
 
-        var remX = dx
-        var remY = dy
-        var remW = wheel
+            val proxy = hidDevice
+            val dev = connectedDevice
+            if (proxy == null || dev == null) {
+                synchronized(mouseLock) { mouseInFlight = false }
+                return
+            }
 
-        while (remX != 0 || remY != 0 || remW != 0) {
-            val stepX = remX.coerceIn(-127, 127)
-            val stepY = remY.coerceIn(-127, 127)
-            val stepW = remW.coerceIn(-127, 127)
+            var remX = dx
+            var remY = dy
+            var remW = wheel
+            while (remX != 0 || remY != 0 || remW != 0) {
+                val stepX = remX.coerceIn(-127, 127)
+                val stepY = remY.coerceIn(-127, 127)
+                val stepW = remW.coerceIn(-127, 127)
 
-            val sent = proxy.sendReport(
-                dev,
-                HidDescriptors.REPORT_ID_MOUSE.toInt(),
-                byteArrayOf(
-                    mouseButtonsMask.toByte(),
-                    stepX.toByte(),
-                    stepY.toByte(),
-                    stepW.toByte()
+                val sent = proxy.sendReport(
+                    dev,
+                    HidDescriptors.REPORT_ID_MOUSE.toInt(),
+                    byteArrayOf(
+                        mouseButtonsMask.toByte(),
+                        stepX.toByte(),
+                        stepY.toByte(),
+                        stepW.toByte()
+                    )
                 )
-            )
-            if (!sent) break
-            remX -= stepX
-            remY -= stepY
-            remW -= stepW
+                if (!sent) break
+                remX -= stepX
+                remY -= stepY
+                remW -= stepW
+            }
         }
     }
 
@@ -564,7 +572,6 @@ object BluetoothHidController {
             pendingMouseDx = 0
             pendingMouseDy = 0
             pendingMouseWheel = 0
-            mouseFlushScheduled = false
         }
         val proxy = hidDevice ?: return
         val dev = connectedDevice ?: return
@@ -587,7 +594,6 @@ object BluetoothHidController {
         }
         val maskSnapshot = mouseButtonsMask
         mouseExecutor.execute {
-            flushPendingMouse()
             val proxy = hidDevice ?: return@execute
             val dev = connectedDevice ?: return@execute
             proxy.sendReport(

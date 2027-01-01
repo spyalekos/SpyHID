@@ -151,10 +151,6 @@ fun TouchpadArea(
                                     trailPoints.add(TrailPoint(change.position, System.currentTimeMillis()))
                                 }
                                 val delta = change.position - change.previousPosition
-                                if (abs(delta.x) > 250f || abs(delta.y) > 250f) {
-                                    change.consume()
-                                    continue
-                                }
                                 totalMoved += abs(delta.x) + abs(delta.y)
 
                                 accumX += delta.x * curSensitivity
