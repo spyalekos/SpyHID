@@ -3,6 +3,7 @@ package gr.spyalekos.spyhid.ui
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +119,11 @@ fun SpyHidApp(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(SpyColors.Surface)
+                .border(
+                    width = 1.dp,
+                    color = SpyColors.SurfaceVariant.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(14.dp)
+                )
                 .padding(horizontal = 12.dp, vertical = if (showKeyboard) 3.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -138,22 +144,35 @@ fun SpyHidApp(
                     HidConnectionState.DISCONNECTED -> SpyColors.Error
                 }
                 Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(dotColor)
-                )
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(16.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(dotColor.copy(alpha = 0.22f))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(dotColor)
+                    )
+                }
                 Column {
                     Text(
                         text = "SpyHID",
                         color = SpyColors.TextPrimary,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = localizeStatusMessage(state.statusMessage, appLang),
                         color = SpyColors.TextSecondary,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -161,53 +180,79 @@ fun SpyHidApp(
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = {
-                    BluetoothHidController.refreshPairedDevices(context)
-                    showDevices = true
-                }) {
+                val iconBtnMod = Modifier.size(36.dp)
+                val iconMod = Modifier.size(20.dp)
+                IconButton(
+                    onClick = {
+                        BluetoothHidController.refreshPairedDevices(context)
+                        showDevices = true
+                    },
+                    modifier = iconBtnMod
+                ) {
                     Icon(
                         imageVector = Icons.Default.Bluetooth,
                         contentDescription = s.devicesCd,
-                        tint = SpyColors.Primary
+                        tint = SpyColors.Primary,
+                        modifier = iconMod
                     )
                 }
-                IconButton(onClick = { showKeyboard = !showKeyboard }) {
+                IconButton(
+                    onClick = { showKeyboard = !showKeyboard },
+                    modifier = iconBtnMod
+                ) {
                     Icon(
                         imageVector = Icons.Default.Keyboard,
                         contentDescription = s.keyboardCd,
-                        tint = if (showKeyboard) SpyColors.Primary else SpyColors.TextSecondary
+                        tint = if (showKeyboard) SpyColors.Primary else SpyColors.TextSecondary,
+                        modifier = iconMod
                     )
                 }
-                IconButton(onClick = {
-                    val next = appLang.toggle()
-                    appLang = next
-                    prefs.edit().putString("app_lang", next.code).apply()
-                }) {
+                IconButton(
+                    onClick = {
+                        val next = appLang.toggle()
+                        appLang = next
+                        prefs.edit().putString("app_lang", next.code).apply()
+                    },
+                    modifier = iconBtnMod
+                ) {
                     Icon(
                         imageVector = Icons.Default.Language,
                         contentDescription = s.languageCd,
-                        tint = SpyColors.TextSecondary
+                        tint = SpyColors.TextSecondary,
+                        modifier = iconMod
                     )
                 }
-                IconButton(onClick = { isNightMode = true }) {
+                IconButton(
+                    onClick = { isNightMode = true },
+                    modifier = iconBtnMod
+                ) {
                     Icon(
                         imageVector = Icons.Default.DarkMode,
                         contentDescription = s.nightMode,
-                        tint = SpyColors.TextSecondary
+                        tint = SpyColors.TextSecondary,
+                        modifier = iconMod
                     )
                 }
-                IconButton(onClick = { showSettings = true }) {
+                IconButton(
+                    onClick = { showSettings = true },
+                    modifier = iconBtnMod
+                ) {
                     Icon(
                         imageVector = Icons.Default.Settings,
                         contentDescription = s.settingsCd,
-                        tint = SpyColors.TextSecondary
+                        tint = SpyColors.TextSecondary,
+                        modifier = iconMod
                     )
                 }
-                IconButton(onClick = { showHelp = true }) {
+                IconButton(
+                    onClick = { showHelp = true },
+                    modifier = iconBtnMod
+                ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.HelpOutline,
                         contentDescription = s.helpCd,
-                        tint = SpyColors.TextSecondary
+                        tint = SpyColors.TextSecondary,
+                        modifier = iconMod
                     )
                 }
             }
@@ -336,10 +381,16 @@ private fun MouseButton(
 ) {
     var pressed by remember { mutableStateOf(false) }
 
+    val btnShape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (pressed) SpyColors.Primary.copy(alpha = 0.3f) else SpyColors.Surface)
+            .clip(btnShape)
+            .background(if (pressed) SpyColors.Primary.copy(alpha = 0.28f) else SpyColors.Surface)
+            .border(
+                width = 1.dp,
+                color = if (pressed) SpyColors.Primary.copy(alpha = 0.65f) else SpyColors.SurfaceVariant.copy(alpha = 0.7f),
+                shape = btnShape
+            )
             .pointerInput(buttonMask) {
                 detectTapGestures(
                     onPress = {

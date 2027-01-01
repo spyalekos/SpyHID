@@ -13,7 +13,7 @@ fi
 if [[ -x "./gradlew" ]]; then
     GRADLE_BIN="./gradlew"
 else
-    GRADLE_BIN="$(find "$HOME/.gradle/wrapper/dists/gradle-8.14-bin" -maxdepth 5 -path '*/bin/gradle' 2>/dev/null | head -n1 || true)"
+    GRADLE_BIN="$(find "$HOME/.gradle/wrapper/dists" -maxdepth 5 -path '*/bin/gradle' 2>/dev/null | sort -V | head -n1 || true)"
     if [[ -z "$GRADLE_BIN" ]]; then
         GRADLE_BIN="$(command -v gradle || true)"
     fi

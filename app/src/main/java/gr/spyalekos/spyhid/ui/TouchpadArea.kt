@@ -3,9 +3,14 @@ package gr.spyalekos.spyhid.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,10 +24,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gr.spyalekos.spyhid.hid.BluetoothHidController
@@ -66,17 +77,27 @@ fun TouchpadArea(
     }
 
     val shape = RoundedCornerShape(if (nightMode) 0.dp else 18.dp)
+    val surfaceBrush = if (nightMode) {
+        Brush.verticalGradient(listOf(Color.Black, Color.Black))
+    } else {
+        Brush.verticalGradient(
+            listOf(
+                SpyColors.Surface,
+                Color(0xFF151F30)
+            )
+        )
+    }
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(if (nightMode) Color.Black else SpyColors.Surface)
+            .background(surfaceBrush)
             .border(
                 width = if (nightMode) 0.dp else 1.5.dp,
                 color = when {
                     nightMode -> Color.Transparent
-                    isConnected -> SpyColors.Primary.copy(alpha = 0.45f)
-                    else -> SpyColors.SurfaceVariant
+                    isConnected -> SpyColors.Primary.copy(alpha = 0.50f)
+                    else -> SpyColors.SurfaceVariant.copy(alpha = 0.85f)
                 },
                 shape = shape
             )
@@ -203,11 +224,25 @@ fun TouchpadArea(
                 }
             }
     ) {
-        // Subtle touchpad grid dots
+        // Subtle touchpad grid dots & ambient center glow
         Canvas(modifier = Modifier.fillMaxSize()) {
             if (!nightMode) {
+                val glowRadius = size.minDimension * 0.52f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            SpyColors.Primary.copy(alpha = if (isConnected) 0.08f else 0.035f),
+                            Color.Transparent
+                        ),
+                        center = center,
+                        radius = glowRadius
+                    ),
+                    radius = glowRadius,
+                    center = center
+                )
+
                 val step = 36.dp.toPx()
-                val dotColor = Color.White.copy(alpha = 0.04f)
+                val dotColor = Color.White.copy(alpha = 0.045f)
                 var x = step
                 while (x < size.width) {
                     var y = step
@@ -232,6 +267,85 @@ fun TouchpadArea(
                         )
                     }
                 }
+            }
+        }
+
+        // Faint centered SpyHID watermark logo
+        if (!nightMode) {
+            val logoAlpha = if (isConnected) 0.14f else 0.085f
+            Column(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Canvas(modifier = Modifier.size(64.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val strokeW = 2.6.dp.toPx()
+                    val accentColor = SpyColors.Primary.copy(alpha = logoAlpha * 1.15f)
+                    val arcColor = (if (isConnected) SpyColors.Connected else SpyColors.Primary)
+                        .copy(alpha = logoAlpha * 1.1f)
+
+                    // Wireless signal arcs above mouse
+                    drawArc(
+                        color = arcColor,
+                        startAngle = 225f,
+                        sweepAngle = 90f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.25f, h * 0.04f),
+                        size = Size(w * 0.50f, h * 0.28f),
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    drawArc(
+                        color = arcColor.copy(alpha = logoAlpha * 0.8f),
+                        startAngle = 232f,
+                        sweepAngle = 76f,
+                        useCenter = false,
+                        topLeft = Offset(w * 0.33f, h * 0.13f),
+                        size = Size(w * 0.34f, h * 0.20f),
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+
+                    // Minimalist mouse silhouette
+                    val bodyLeft = w * 0.28f
+                    val bodyTop = h * 0.28f
+                    val bodyW = w * 0.44f
+                    val bodyH = h * 0.64f
+                    drawRoundRect(
+                        color = accentColor,
+                        topLeft = Offset(bodyLeft, bodyTop),
+                        size = Size(bodyW, bodyH),
+                        cornerRadius = CornerRadius(bodyW * 0.5f, bodyW * 0.5f),
+                        style = Stroke(width = strokeW)
+                    )
+
+                    // Scroll wheel
+                    val wheelW = w * 0.08f
+                    val wheelH = h * 0.16f
+                    drawRoundRect(
+                        color = accentColor,
+                        topLeft = Offset((w - wheelW) / 2f, bodyTop + bodyH * 0.18f),
+                        size = Size(wheelW, wheelH),
+                        cornerRadius = CornerRadius(wheelW / 2f, wheelW / 2f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "SpyHID",
+                    color = SpyColors.Primary.copy(alpha = logoAlpha * 1.25f),
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 3.sp
+                )
+                Text(
+                    text = "BLUETOOTH HID",
+                    color = SpyColors.TextSecondary.copy(alpha = logoAlpha * 0.95f),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 3.5.sp
+                )
             }
         }
 
